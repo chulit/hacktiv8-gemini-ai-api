@@ -14,5 +14,8 @@ pnpm-debug.log*
 # Runtime uploads
 uploads/*
 
+# LOGS
+logs/*
+
 # OS
 .DS_Store

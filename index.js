@@ -2,7 +2,9 @@ import 'dotenv/config';
 import express from 'express';
 import multer from 'multer';
 import fs from 'fs/promises';
+import morgan from 'morgan';
 import { GoogleGenAI } from "@google/genai";
+import logger from './logger.js';
 
 const app = express();
 const upload = multer();
@@ -11,6 +13,7 @@ const ai = new GoogleGenAI({ apiKey: process.env.API_KEY });
 // **Set your default Gemini model here:**
 const GEMINI_MODEL = "gemini-2.5-flash";
 
+app.use(morgan('dev'));
 app.use(express.json());
 
 const PORT = process.env.PORT || 3000;
@@ -29,7 +32,7 @@ app.post('/generate-text', async (req, res) => {
 
     res.status(200).json({ result: response.text });
   } catch (e) {
-    console.log(e);
+    logger.error(e); // Log error to file
     res.status(500).json({ message: e.message });
   }
 });
@@ -55,7 +58,7 @@ app.post("/generate-from-image", upload.single("image"),
 
       res.status(200).json({ result: response.text });
     } catch (e) {
-      console.log(e);
+      logger.error(e);
       res.status(500).json({ message: e.message });
     }
   }
@@ -85,7 +88,7 @@ app.post("/generate-from-document", upload.single("document"),
 
       res.status(200).json({ result: response.text });
     } catch (e) {
-      console.log(e);
+      logger.error(e);
       res.status(500).json({ message: e.message });
     }
   }
@@ -115,8 +118,18 @@ app.post("/generate-from-audio", upload.single("audio"),
 
       res.status(200).json({ result: response.text });
     } catch (e) {
-      console.log(e);
+      logger.error(e);
       res.status(500).json({ message: e.message });
     }
   }
 );
+
+// 404 Handler for unknown routes
+app.use((req, res, next) => {
+  const errorMessage = `Route ${req.originalUrl} not found`;
+  logger.error(new Error(errorMessage)); // Log as error to include in file
+  res.status(404).json({
+    status: 'error',
+    message: errorMessage
+  });
+});
