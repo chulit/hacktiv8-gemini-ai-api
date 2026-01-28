@@ -13,9 +13,11 @@ pnpm-debug.log*
 
 # Runtime uploads
 uploads/*
+!uploads/.gitkeep
 
 # LOGS
 logs/*
+!logs/.gitkeep
 
 # OS
 .DS_Store
